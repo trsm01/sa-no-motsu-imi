@@ -1,0 +1,1630 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>差の持つ意味 ライティング・スタジオ</title>
+<style>
+:root{
+  --bg:#eef1f4; --card:#ffffff; --ink:#1d2733; --sub:#5b6b7a; --line:#d5dde4;
+  --accent:#2456a6; --accent-ink:#ffffff; --accent-soft:#e3ecf8;
+  --warm:#c2571b; --warm-soft:#fbeadd; --cool:#1b6e7d; --cool-soft:#e0f0f2;
+  --ok:#1e7a3c; --ok-soft:#e2f2e6; --warn:#9a5b00; --warn-soft:#fdf0d7;
+  --bad:#b3261e; --bad-soft:#fbe7e5;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12181f; --card:#1b232d; --ink:#e8eef4; --sub:#a7b5c2; --line:#33414f;
+    --accent:#6ea8e8; --accent-ink:#0d1a2b; --accent-soft:#22374f;
+    --warm:#eda06a; --warm-soft:#3d2a1c; --cool:#6fc3d1; --cool-soft:#1d3338;
+    --ok:#7fd39a; --ok-soft:#1e3626; --warn:#f0c36d; --warn-soft:#3a3018;
+    --bad:#f19a94; --bad-soft:#3d2220;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP",sans-serif;
+  font-size:17px; line-height:1.6;
+  padding-bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:3.5px solid var(--accent);outline-offset:2px;
+}
+.panel h2:focus{outline:none}
+.nextbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:var(--card);border-top:2px solid var(--line);
+  padding:10px 14px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.nextbar-inner{max-width:760px;margin:0 auto}
+.next-reason{text-align:center;font-weight:800;color:var(--warn);margin:0 0 8px;font-size:1rem}
+.next-reason:empty{display:none}
+.next-btn{
+  width:100%;min-height:64px;border:none;border-radius:16px;
+  background:var(--accent);color:var(--accent-ink);
+  font-size:1.28rem;font-weight:800;line-height:1.35;padding:12px 16px;
+  box-shadow:0 3px 10px rgba(0,0,0,.22);
+}
+.next-btn:disabled{background:var(--line);color:var(--sub);box-shadow:none;cursor:not-allowed}
+.done-banner{
+  background:var(--ok-soft);color:var(--ok);border:2px solid var(--ok);
+  border-radius:14px;padding:16px;font-size:1.15rem;font-weight:800;text-align:center;margin-bottom:14px;
+}
+.fb-fixes-small{
+  border:1.5px solid var(--warn);background:var(--warn-soft);color:var(--ink);
+  border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:.98rem;
+}
+.fb-fixes-small h3{color:var(--warn);margin:0 0 4px;font-size:1rem}
+.fb-fixes-small ul{margin:0;padding-left:20px}
+.btn.small-btn{min-height:44px;padding:6px 16px;font-size:.95rem}
+.modal .btn{min-height:60px;font-size:1.1rem;flex:1}
+.wrap{max-width:1060px;margin:0 auto;padding:14px 14px 40px}
+h1,h2{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;line-height:1.4}
+h1{font-size:1.4rem;margin:0}
+h2{font-size:1.25rem;margin:0 0 10px}
+h3{font-size:1.08rem;margin:0 0 8px}
+p{margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.task{border-top:5px solid var(--accent)}
+nav.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr auto 1fr;gap:4px;align-items:stretch;margin-bottom:12px}
+nav.steps .step-arrow{align-self:center;font-size:1.15rem;font-weight:800;color:var(--sub)}
+nav.steps button{
+  position:relative;
+  border:1.5px solid var(--line);background:var(--card);border-radius:12px;
+  padding:8px 2px;font-size:.92rem;line-height:1.35;min-height:60px;color:var(--sub);
+}
+nav.steps button .locklabel{display:block;font-size:.72rem;font-weight:400}
+nav.steps button .num{display:block;font-size:1.05rem;font-weight:800}
+nav.steps button[aria-current="step"]{border-color:var(--accent);border-width:3px;background:var(--accent-soft);color:var(--ink);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+nav.steps button.done{color:var(--ok);border-color:var(--ok)}
+nav.steps button.locked{opacity:.55}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.panel{display:none}
+.panel.active{display:block}
+.panel .stephead{color:var(--accent);font-weight:800;font-size:.95rem}
+.progressline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.pill{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 14px;font-weight:700;font-size:.95rem}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.q.correct{border-color:var(--ok);background:var(--ok-soft)}
+.q h3{margin:0 0 10px;font-size:1.08rem;line-height:1.6}
+.q .choices{display:grid;gap:10px}
+.q .choices button{
+  text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:10px;
+  padding:12px 16px;line-height:1.6;min-height:52px;
+}
+.q .choices button:hover{border-color:var(--accent)}
+.q .choices button.picked-wrong{border-color:var(--bad);background:var(--bad-soft)}
+.q .choices button.reveal{border-color:var(--ok);border-width:2.5px}
+.q .choices button.picked-right{border-color:var(--ok);background:var(--ok-soft);font-weight:700}
+.q .fb{margin-top:12px;border-radius:10px;padding:12px 16px;display:none}
+.q .fb.show{display:block}
+.q .fb.hint{background:var(--warn-soft);color:var(--warn)}
+.q .fb.answer{background:var(--accent-soft)}
+.q .fb.good{background:var(--ok-soft);color:var(--ok);font-weight:700}
+label.field{display:block;margin-bottom:12px;font-weight:700}
+textarea,input[type="text"]{
+  width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--card);
+  padding:12px 14px;line-height:1.8;font-weight:400;
+}
+textarea:focus,input[type="text"]:focus{outline:2.5px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+textarea.big{min-height:300px;font-size:1.06rem}
+textarea.small{min-height:74px}
+textarea.memo{min-height:112px}
+textarea::placeholder{color:var(--sub);opacity:.75}
+textarea[readonly]{background:var(--bg);color:var(--sub)}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:12px 16px;margin-bottom:18px}
+.countbar{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:10px 0 4px;font-weight:700}
+.countbar .over{color:var(--bad)}
+.countbar .good{color:var(--ok)}
+.meter{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:8px 0 16px}
+.meter i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+.meter i.over{background:var(--bad)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{
+  border:1.5px solid var(--accent);background:var(--card);color:var(--accent);
+  border-radius:12px;padding:10px 22px;font-weight:700;min-height:52px;
+}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn.ghost{border-color:var(--line);color:var(--sub)}
+.btn.wide{width:100%}
+.saved{color:var(--sub);font-size:.88rem;margin-top:14px}
+.saved:empty{display:none}
+ul.checklist{list-style:none;margin:0;padding:0}
+ul.checklist li{display:flex;gap:10px;padding:6px 4px;border-bottom:1px solid var(--line);align-items:flex-start}
+ul.checklist li>span:nth-child(2){flex:1;min-width:0}
+ul.checklist li:last-child{border-bottom:none}
+ul.checklist .mark{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800}
+ul.checklist .ok .mark{background:var(--ok-soft);color:var(--ok)}
+ul.checklist .ng .mark{background:var(--warn-soft);color:var(--warn)}
+ul.checklist small{color:var(--sub);margin-left:auto;text-align:right;max-width:44%;flex:none;padding-top:3px;font-size:.88rem;line-height:1.45}
+.classno{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:420px}
+.modal-back{
+  position:fixed;inset:0;background:rgba(10,16,24,.55);display:none;
+  align-items:center;justify-content:center;padding:20px;z-index:50;
+}
+.modal-back.show{display:flex}
+.modal{background:var(--card);border-radius:16px;padding:24px;max-width:460px;width:100%}
+.modal h3{margin-top:0}
+details.honbun{border:1.5px solid var(--cool);background:var(--cool-soft);border-radius:14px;padding:2px 14px;margin-bottom:12px}
+details.honbun summary{min-height:48px;display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:800;flex-wrap:wrap}
+details.honbun .inner{padding:2px 0 13px}
+details.honbun ul{margin:6px 0;padding-left:22px}
+details.honbun li{margin-bottom:2px}
+/* ステップ2：構成メモ */
+.memo-sticky{position:sticky;top:8px;z-index:6;background:var(--card);border:1.5px solid var(--accent);border-radius:12px;padding:8px 12px;margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.92rem}
+.memo-sticky .remain{font-weight:800;color:var(--accent)}
+.memo-block{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;scroll-margin-top:64px}
+.memo-block.flash{border-color:var(--warm);box-shadow:0 0 0 3px var(--warm-soft)}
+.block-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+.block-num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:800}
+.block-head h3{margin:0;font-size:1.12rem;line-height:1.5;flex:1 1 200px}
+.block-check{font-weight:800;color:var(--ok);font-size:.92rem}
+.toggle-cards{width:100%;margin-top:2px}
+.card-panel{border:1.5px dashed var(--accent);border-radius:12px;padding:12px 14px;margin-top:12px}
+.card-group h4{margin:10px 0 6px;font-size:.98rem;color:var(--accent)}
+.card-group:first-child h4{margin-top:0}
+.materials{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (min-width:641px){.materials{grid-template-columns:repeat(4,1fr)}}
+.materials button{
+  border:1.5px solid var(--line);background:var(--card);border-radius:12px;
+  padding:9px 8px;min-height:52px;font-size:.95rem;line-height:1.45;text-align:center;
+}
+.materials button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+/* ステップ3：左右分割 */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.split-left{position:sticky;top:8px}
+.split-left h3,.split-right h3{color:var(--accent)}
+details.memo-details>summary{display:none}
+.fb-box{border:1.5px solid var(--accent);border-radius:14px;padding:12px 14px;margin:4px 0 14px;background:var(--accent-soft)}
+.fb-box .fb-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.fb-box .fb-title{font-weight:800}
+.fb-box .fb-score{font-weight:800;font-size:1.08rem;color:var(--accent)}
+.fb-box .fb-score.all{color:var(--ok)}
+.fb-box ul.checklist li{border-bottom-color:rgba(127,127,127,.25)}
+.fb-box .fixes{margin-top:10px}
+.fb-box .fixes h4{margin:0 0 4px;font-size:.98rem}
+.fb-box .fixes ul{margin:0;padding-left:20px}
+.fb-grades{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+.fb-grades span{background:var(--card);border:1.5px solid var(--accent);border-radius:999px;padding:2px 12px;font-weight:800;font-size:.95rem}
+.fb-grades .total{background:var(--accent);color:var(--accent-ink)}
+.fb-good{margin:8px 0 0}
+.fb-warn{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:700}
+.fb-verdict{background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:10px 12px;margin:8px 0;font-weight:800}
+.fb-improve{margin-top:10px;font-weight:700;color:var(--accent)}
+.rubric-line{color:var(--sub);font-size:.95rem;margin:-4px 0 12px}
+.phase-label{font-weight:800;color:var(--accent);margin:0 0 6px}
+.snapshot{
+  white-space:pre-wrap;word-break:break-word;background:var(--bg);
+  border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;
+  line-height:1.9;margin:0 0 14px;font-size:1.02rem;
+}
+details.snapshot-details{margin-bottom:14px}
+details.snapshot-details summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:var(--accent)}
+@media (max-width:760px){
+  .split{grid-template-columns:1fr}
+  .split-left{position:static}
+  details.memo-details{border:1.5px solid var(--accent);border-radius:14px;padding:2px 14px;margin-bottom:12px}
+  details.memo-details>summary{
+    display:flex;align-items:center;min-height:50px;cursor:pointer;
+    font-weight:800;color:var(--accent);
+  }
+  details.memo-details .memo-col{padding:4px 0 8px}
+  textarea.big{min-height:260px}
+}
+@media (max-width:640px){
+  body{font-size:16.5px}
+  nav.steps{gap:3px}
+  nav.steps button{font-size:.76rem;padding:7px 1px;min-height:58px}
+  nav.steps .step-arrow{font-size:.95rem}
+  .next-btn{font-size:1.18rem;min-height:62px}
+  .card{padding:18px 16px}
+  h1{font-size:1.45rem}
+  .btnrow .btn{flex:1 1 100%}
+  .memo-block{padding:13px 12px}
+}
+/* 個票（画面プレビュー／印刷共通） */
+#printSheet{display:none}
+.sheet{
+  background:#fff;color:#111;border:1px solid var(--line);border-radius:8px;
+  padding:26px 28px;line-height:1.75;font-size:.98rem;
+}
+.sheet h1{font-size:1.35rem;text-align:center;margin:0 0 4px}
+.sheet .sheet-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:12px;font-weight:700}
+.sheet h2{font-size:1.02rem;margin:14px 0 4px;font-family:inherit}
+.sheet h2:first-of-type{margin-top:0}
+.sheet .sheet-text{white-space:pre-wrap;word-break:break-word;border:1px solid #bbb;border-radius:6px;padding:10px 12px;line-height:1.85}
+.sheet .sheet-fb{border:1px solid #bbb;border-radius:6px;padding:8px 12px}
+.sheet .sheet-fb .fb-head{font-weight:800;margin-bottom:2px}
+.sheet ul.sheet-checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.sheet ul.sheet-checks li{padding:2px 0;border-bottom:1px dotted #ccc}
+.sheet ul.sheet-checks .mark{font-weight:800;margin-right:6px}
+.sheet ul.sheet-checks small{color:#555;margin-left:6px}
+.sheet .sheet-fixes{margin-top:6px}
+.sheet .sheet-grades{font-weight:800;margin-bottom:4px}
+.sheet .sheet-warn{font-weight:700;margin-top:6px}
+@media (max-width:640px){
+  .sheet{padding:18px 16px}
+  .sheet ul.sheet-checks{grid-template-columns:1fr}
+}
+body.printing .wrap,body.printing .nextbar{display:none}
+body.printing #printSheet{display:block;max-width:820px;margin:16px auto;padding:0 12px 30px}
+.print-tools{margin:0 0 14px}
+.print-tools .note{margin-bottom:10px}
+@page{size:A4 portrait;margin:11mm}
+@media print{
+  body{background:#fff;padding-bottom:0}
+  .wrap,nav.steps,.print-tools,.modal-back,.nextbar{display:none !important}
+  #printSheet{display:block !important;max-width:none;margin:0;padding:0}
+  .sheet{border:none;border-radius:0;padding:0;font-size:10.5pt;line-height:1.65}
+  .sheet h1{font-size:16pt}
+  .sheet h2{font-size:11.5pt;margin:10px 0 3px;break-after:avoid}
+  .sheet .sheet-text{line-height:1.75;padding:7px 10px}
+  .sheet .sheet-fb{padding:6px 10px}
+  .sheet ul.sheet-checks{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="card task">
+    <h1>「差の持つ意味」を書こう（400字以内）</h1>
+  </section>
+
+
+  <nav class="steps" id="stepNav" aria-label="ステップ"></nav>
+  <div id="gateMsg" class="note" style="display:none" role="alert"></div>
+
+  <!-- STEP 1 -->
+  <section class="panel card" id="panel1">
+    <div class="stephead">ステップ1／5　理解チェック</div>
+    <h2 tabindex="-1">理解チェックに答えよう</h2>
+    <div class="progressline"><span class="pill" id="quizProgress">0／6問 正解</span></div>
+    <div id="quizArea"></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="panel card" id="panel2">
+    <div class="memo-sticky" aria-live="polite">
+      <span class="remain" id="memoRemain">あと3欄</span>
+    </div>
+    <div class="stephead">ステップ2／5　構成メモ</div>
+    <h2 tabindex="-1">構成メモを3つ書こう</h2>
+    <p>マイナスがプラスに変わった話を書きます。</p>
+
+    <section class="memo-block" id="blockCompare">
+      <div class="block-head">
+        <span class="block-num">1</span>
+        <h3>最初、何がマイナスだった？</h3>
+        <span class="block-check" data-check="memoCompare"></span>
+      </div>
+      <textarea class="memo" data-memo="memoCompare" aria-label="最初、何がマイナスだった？"
+        placeholder="例：失くして諦めた物があった"></textarea>
+      <button type="button" class="btn ghost toggle-cards" id="toggleCards" aria-expanded="false" aria-controls="cardPanel">思いつかない人はこちら</button>
+      <div class="card-panel" id="cardPanel" style="display:none">
+        <div id="materialCards"></div>
+      </div>
+    </section>
+
+    <section class="memo-block" id="blockExample">
+      <div class="block-head">
+        <span class="block-num">2</span>
+        <h3>何がきっかけで、どうプラスに変わった？</h3>
+        <span class="block-check" data-check="memoExampleIdea"></span>
+      </div>
+      <textarea class="memo" data-memo="memoExampleIdea" aria-label="何がきっかけで、どうプラスに変わった？"
+        placeholder="例：物が戻ってきて、プレゼントのように感じた"></textarea>
+    </section>
+
+    <section class="memo-block" id="blockClaim">
+      <div class="block-head">
+        <span class="block-num">3</span>
+        <h3>プラスに変わったのは、何のおかげ？</h3>
+        <span class="block-check" data-check="memoClaim"></span>
+      </div>
+      <textarea class="memo" data-memo="memoClaim" aria-label="プラスに変わったのは、何のおかげ？"
+        placeholder="例：諦めていた時間が長かったおかげで、戻ってきたときの喜びが大きくなった"></textarea>
+    </section>
+
+    <div class="note" id="memoGate" style="display:none;margin-top:16px" role="alert"></div>
+    <div class="btnrow">
+      <button type="button" class="btn ghost small-btn" data-goto="1">← 戻る</button>
+    </div>
+    <p class="saved" id="savedNote2"></p>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="panel card" id="panel3">
+    <div class="stephead">ステップ3／5　文章化</div>
+    <h2 tabindex="-1">1回目の文章を書いて、送信しよう</h2>
+    <p class="rubric-line">評価：内容5点・構成2点・表現3点（計10点）。320〜400字、2〜3段落が目安です。文章になっていないもの・テーマに沿っていないものは0点です。</p>
+    <div class="split">
+      <div class="split-left">
+        <details class="memo-details" open>
+          <summary>構成メモを見る</summary>
+          <div class="memo-col">
+            <h3>構成メモ</h3>
+            <details class="honbun">
+              <summary>本文の大事なこと</summary>
+              <div class="inner">
+                <ul>
+                  <li>差は、比べた関係から生まれる。</li>
+                  <li>差を忘れると、現実を誤って捉える。</li>
+                  <li>マイナスの差は、プラスに変えられる。</li>
+                </ul>
+              </div>
+            </details>
+            <label class="field">1 最初、何がマイナスだった？
+              <textarea class="memo" data-memo="memoCompare" aria-label="最初、何がマイナスだった？"
+                placeholder="例：失くして諦めた物があった"></textarea>
+            </label>
+            <label class="field">2 何がきっかけで、どうプラスに変わった？
+              <textarea class="memo" data-memo="memoExampleIdea" aria-label="何がきっかけで、どうプラスに変わった？"
+                placeholder="例：物が戻ってきて、プレゼントのように感じた"></textarea>
+            </label>
+            <label class="field">3 プラスに変わったのは、何のおかげ？
+              <textarea class="memo" data-memo="memoClaim" aria-label="プラスに変わったのは、何のおかげ？"
+                placeholder="例：諦めていた時間が長かったおかげで、戻ってきたときの喜びが大きくなった"></textarea>
+            </label>
+          </div>
+        </details>
+      </div>
+      <div class="split-right">
+        <!-- 1回目 -->
+        <div id="phaseFirst">
+          <p class="phase-label">1回目の文章</p>
+          <label class="field"><span class="sr-only">1回目の文章</span>
+            <textarea class="big" id="draft" aria-label="1回目の文章"></textarea>
+          </label>
+          <div class="countbar">
+            <span id="firstCount">0字</span>
+            <span id="firstParas">0段落</span>
+            <span style="color:var(--sub);font-weight:400">320〜400字</span>
+          </div>
+          <div class="meter"><i id="firstMeter"></i></div>
+          <div class="note" id="firstGate" style="display:none" role="alert"></div>
+        </div>
+        <div id="phaseFirstDone" style="display:none">
+          <p class="phase-label">1回目の文章（送信済み・直せません）</p>
+          <pre class="snapshot" id="firstDoneSnapshot"></pre>
+        </div>
+
+      </div>
+    </div>
+    <div class="btnrow">
+      <button type="button" class="btn ghost small-btn" data-goto="2">← 戻る</button>
+    </div>
+    <p class="saved" id="savedNote3"></p>
+  </section>
+
+  <!-- FB -->
+  <section class="panel card" id="panelFb">
+    <div class="stephead">ステップ4／5　推敲の前に</div>
+    <h2 tabindex="-1">FBを確認しよう</h2>
+    <div class="fb-box" id="fb1Box"></div>
+    <details class="snapshot-details">
+      <summary id="firstSnapshotSummary">1回目の文章（送信済み）</summary>
+      <pre class="snapshot" id="firstSnapshot"></pre>
+    </details>
+    <div class="btnrow">
+      <button type="button" class="btn ghost small-btn" data-goto="3">← 戻る</button>
+    </div>
+  </section>
+
+  <!-- STEP 4 推敲 -->
+  <section class="panel card" id="panel4">
+    <div class="stephead">ステップ4／5　推敲</div>
+    <h2 tabindex="-1">FBを見て、文章を推敲しよう</h2>
+    <div class="split">
+      <div class="split-left">
+        <details class="memo-details" open>
+          <summary>構成メモを見る</summary>
+          <div class="memo-col">
+            <h3>構成メモ</h3>
+            <label class="field">1 最初、何がマイナスだった？
+              <textarea class="memo" data-memo="memoCompare" aria-label="最初、何がマイナスだった？"></textarea>
+            </label>
+            <label class="field">2 何がきっかけで、どうプラスに変わった？
+              <textarea class="memo" data-memo="memoExampleIdea" aria-label="何がきっかけで、どうプラスに変わった？"></textarea>
+            </label>
+            <label class="field">3 プラスに変わったのは、何のおかげ？
+              <textarea class="memo" data-memo="memoClaim" aria-label="プラスに変わったのは、何のおかげ？"></textarea>
+            </label>
+          </div>
+        </details>
+      </div>
+      <div class="split-right">
+        <div id="fbFixSummary"></div>
+        <p class="phase-label">推敲した文章</p>
+          <label class="field"><span class="sr-only">推敲した文章</span>
+            <textarea class="big" id="finalText" aria-label="推敲した文章"></textarea>
+          </label>
+          <div class="countbar">
+            <span id="reviseCount">0字</span>
+            <span id="reviseParas">0段落</span>
+            <span style="color:var(--sub);font-weight:400">320〜400字</span>
+          </div>
+          <div class="meter"><i id="reviseMeter"></i></div>
+          <label class="field">何を直した？
+            <textarea class="small" id="changeMemo" placeholder="短い言葉でOK"></textarea>
+          </label>
+          <div class="note" id="reviseGate" style="display:none" role="alert"></div>
+          <div id="doneActions" style="display:none">
+            <div class="fb-box" id="fb2Box"></div>
+          </div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button type="button" class="btn ghost small-btn" data-goto="fb">← FBに戻る</button>
+    </div>
+    <p class="saved" id="savedNote4"></p>
+  </section>
+
+  <!-- STEP 5 -->
+  <section class="panel card" id="panel5">
+    <div class="stephead">ステップ5／5　個票</div>
+    <h2 tabindex="-1">個票をダウンロードしよう</h2>
+    <div class="done-banner" id="doneBanner" style="display:none">終わりです。PDFを提出してください。</div>
+    <div class="classno">
+      <label class="field">組（任意）<input type="text" class="js-classNo" inputmode="numeric" aria-label="組（任意）"></label>
+      <label class="field">番号（任意）<input type="text" class="js-studentNo" inputmode="numeric" aria-label="番号（任意）"></label>
+    </div>
+    <div id="sheetWarn"></div>
+    <div id="sheetPreview"></div>
+    <div class="btnrow">
+      <button type="button" class="btn ghost small-btn" id="copySubmit">コピー</button>
+      <button type="button" class="btn ghost small-btn" id="downloadSubmit">保存（.txt）</button>
+    </div>
+    <p class="saved" id="copyNote" aria-live="polite"></p>
+    <div class="btnrow">
+      <button type="button" class="btn ghost small-btn" data-goto="4">← 戻る</button>
+      <button type="button" class="btn danger small-btn" id="deleteAllBtn2">入力をすべて消す</button>
+    </div>
+  </section>
+
+</div>
+
+<div class="nextbar" id="nextBar">
+  <div class="nextbar-inner">
+    <p class="next-reason" id="nextReason"></p>
+    <button type="button" class="next-btn" id="nextBtn">次へ →</button>
+  </div>
+</div>
+<div class="sr-only" id="announcer" aria-live="polite"></div>
+
+<div id="printSheet"></div>
+
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">確認</h3>
+    <p id="modalBody"></p>
+    <div class="btnrow">
+      <button type="button" class="btn ghost" id="modalCancel">やめる</button>
+      <button type="button" class="btn primary" id="modalOk">実行する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var KEY="sa-no-imi-studio-v1";
+var state={step:1,quiz:{},writingTab:"draft",finalStarted:false,cardsOpen:false,
+  memoCompare:"",memoExampleIdea:"",memoClaim:"",
+  draft:"",finalText:"",changeMemo:"",classNo:"",studentNo:"",
+  /* 送信制（phase: first=1回目入力中 / revise=推敲中 / done=2回目送信済み） */
+  phase:"first",firstText:"",fb1:null,secondText:"",fb2:null,doneDate:"",sheetDownloaded:false,
+  /* 旧版の保存（互換読み込み用） */
+  compareType:"",memoBefore:"",memoAfter:"",summaryFocus:"",material:""};
+var MEMO_KEYS=["memoCompare","memoExampleIdea","memoClaim"];
+
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){var s=JSON.parse(raw);for(var k in s){state[k]=s[k];}}
+  }catch(e){}
+}
+var saveTimer=null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){
+    try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+    var t=new Date();
+    var msg="保存済み "+t.getHours()+":"+("0"+t.getMinutes()).slice(-2);
+    ["savedNote2","savedNote3","savedNote4"].forEach(function(id){
+      var el=document.getElementById(id); if(el) el.textContent=msg;
+    });
+  },250);
+}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function charCount(t){return String(t||"").replace(/[\s　]/g,"").length;}
+function paraCount(t){
+  return String(t||"").split(/\n+/).map(function(x){return x.trim();}).filter(Boolean).length;
+}
+
+/* ---------- 旧保存の互換読み込み ---------- */
+var COMPARE_LABELS={
+  time:{pair:"前と後",a:"前",b:"後"},
+  person:{pair:"自分と相手",a:"私",b:"相手"},
+  expectation:{pair:"予想と実際",a:"予想",b:"実際"},
+  appearance:{pair:"見た目と中身",a:"見た目",b:"中身"}
+};
+var CLAIM_LABELS={
+  "気づき":"差があるから、見えなかったことが分かる",
+  "誤解":"差に気づかないと、誤解することがある",
+  "マイナスをプラスに":"悪い差も、考え方でプラスにできる",
+  "両方":"差があるから、見えなかったことが分かる"
+};
+function migrateLegacy(){
+  if(!state.v2){
+    var label=COMPARE_LABELS[state.compareType];
+    var before=(state.memoBefore||"").trim(), after=(state.memoAfter||"").trim();
+    if(!state.memoCompare&&(label||before||after)){
+      state.memoCompare=label?label.pair:"前と後";
+    }
+    if(!state.memoExampleIdea&&(before||after||state.material)){
+      var lines=[];
+      if(state.material)lines.push("・"+state.material);
+      if(before)lines.push((label?label.a:"前")+"："+before);
+      if(after)lines.push((label?label.b:"後")+"："+after);
+      state.memoExampleIdea=lines.join("\n");
+    }
+    if(!state.memoClaim&&CLAIM_LABELS[state.summaryFocus]){
+      state.memoClaim=CLAIM_LABELS[state.summaryFocus];
+    }
+    if(state.step===4||state.step===5)state.step=3;
+    else if(state.step===6)state.step=4;
+    if((state.finalText||"").trim())state.finalStarted=true;
+    state.v2=true;
+  }
+  /* 送信制への移行：旧の下書き→1回目の初期値、旧の書き直し→推敲欄の初期値 */
+  if(!state.v3){
+    state.phase="first";
+    state.firstText=""; state.fb1=null;
+    state.secondText=""; state.fb2=null; state.doneDate="";
+    state.v3=true;
+  }
+  if(["first","revise","done"].indexOf(state.phase)<0)state.phase="first";
+  /* 5画面化：旧3=文章化（推敲込み）・旧4=個票 → 新3文章化／4推敲／5個票 */
+  if(!state.v4){
+    if(state.step===4)state.step=5;
+    else if(state.step===3)state.step=state.phase==="first"?3:(state.phase==="revise"?4:5);
+    state.v4=true;
+  }
+  /* 保存された画面と進行状態の不整合を直す */
+  if(state.step==="fb"&&state.phase==="first")state.step=3;
+  if(state.step===4&&state.phase==="first")state.step=3;
+  if(state.step===5&&state.phase!=="done")state.step=state.phase==="revise"?4:3;
+  if([1,2,3,4,5,"fb"].indexOf(state.step)<0)state.step=1;
+}
+
+/* ---------- 理解チェック ---------- */
+var QUIZ=[
+ {q:"筆者がワイシャツを「濡れている」と感じたのは、なぜですか。",
+  choices:["実際にワイシャツが水で濡れていたから","暖まった部分と冷たいままの部分との、相対的な温度差があったから","ワイシャツ全体が同じように冷たくなっていたから"],
+  answer:1,
+  hint:"p.152〜153「温度」に注目。",
+  reason:"暖まった部分と冷たい部分の温度差を「濡れている」と感じた。"},
+ {q:"「差という情報」とは、どういうことですか。",
+  choices:["物そのものが持っている値段や大きさのこと","何かと何かを比べた関係性から、それまで見えなかったことが分かること","差が大きければ大きいほど、必ず良いということ"],
+  answer:1,
+  hint:"p.154〜155「比べる関係」に注目。",
+  reason:"差は比べた関係から生まれ、見えなかったことが分かる。"},
+ {q:"人間が「無意識に差を取っている」例は、どれですか。",
+  choices:["実験のデータを比べて、結果を確かめること","右耳と左耳に届く音の時間差・大きさの差で、音の方向が分かること","テストの点数を友達と比べて、順位を知ること"],
+  answer:1,
+  hint:"p.155〜156「無意識」の例に注目。",
+  reason:"両耳の音の差で方向が分かるのは、無意識に差を取る例。"},
+ {q:"差を取り続けていることを忘れると、どうなることがありますか。",
+  choices:["現実を誤って捉えてしまうことがある","何も感じなくなってしまう","物事が必ず正しく分かるようになる"],
+  answer:0,
+  hint:"p.156〜157ワイシャツの誤解に注目。",
+  reason:"差を忘れると、現実を誤って捉えることがある。"},
+ {q:"「ファミリー・クリスマス」で、プレゼントの中心になっているのは何ですか。",
+  choices:["値段の高い物を買ってもらうこと","失くして諦めていた物が戻ってくる、その差自体と、家族への思い","クリスマスの飾り付けをきれいにすること"],
+  answer:1,
+  hint:"p.157〜158「ない→戻る」の差に注目。",
+  reason:"中心は、諦めた物が戻る差自体と家族への思い。"},
+ {q:"筆者が自分の誤解を「少し愉快」に感じたのは、なぜですか。",
+  choices:["誤解した自分が恥ずかしかったから","プラスをマイナスに感じたのなら、マイナスをプラスに変えることもできるという、人間の余地を感じたから","ワイシャツがすぐに乾いたから"],
+  answer:1,
+  hint:"p.158〜159「プラス／マイナス」に注目。",
+  reason:"マイナスをプラスに変える人間の余地を感じたから。"}
+];
+function quizDoneCount(){
+  return QUIZ.filter(function(_,i){return state.quiz[i]&&state.quiz[i].correct;}).length;
+}
+function renderQuiz(){
+  var area=$("quizArea"); area.innerHTML="";
+  QUIZ.forEach(function(item,i){
+    var st=state.quiz[i]||{attempts:0,correct:false,revealed:false,wrong:[]};
+    state.quiz[i]=st;
+    var div=document.createElement("div");
+    div.className="q"+(st.correct?" correct":"");
+    var html="<h3>問"+(i+1)+"　"+esc(item.q)+"</h3><div class='choices'>";
+    item.choices.forEach(function(c,j){
+      var cls="";
+      if(st.correct&&j===item.answer)cls="picked-right";
+      else if(st.wrong.indexOf(j)>=0)cls="picked-wrong";
+      else if(st.revealed&&j===item.answer)cls="reveal";
+      html+="<button type='button' class='"+cls+"' data-q='"+i+"' data-c='"+j+"'"+(st.correct?" disabled":"")+">"+esc(c)+"</button>";
+    });
+    html+="</div>";
+    if(st.correct){
+      html+="<div class='fb show good'>○ "+esc(item.reason)+"</div>";
+    }else if(st.revealed){
+      html+="<div class='fb show answer'>正解："+esc(item.reason)+"</div>";
+    }else if(st.attempts===1){
+      html+="<div class='fb show hint'>ヒント："+esc(item.hint)+"</div>";
+    }
+    div.innerHTML=html;
+    area.appendChild(div);
+  });
+  area.querySelectorAll("button[data-q]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var i=+btn.getAttribute("data-q"), j=+btn.getAttribute("data-c");
+      var st=state.quiz[i];
+      if(st.correct)return;
+      if(j===QUIZ[i].answer){st.correct=true;}
+      else{
+        st.attempts++;
+        if(st.wrong.indexOf(j)<0)st.wrong.push(j);
+        if(st.attempts>=2)st.revealed=true;
+      }
+      save(); renderQuiz(); renderNav();
+    });
+  });
+  var done=quizDoneCount();
+  $("quizProgress").textContent=done+"／6問 正解";
+  updateNextBar();
+}
+
+/* ---------- 構成メモ ---------- */
+var MATERIAL_GROUPS=[
+ {name:"マイナス→プラス",cards:["失くした物が見つかった","失敗が次に活きた","苦手だったことが得意になった","雨で予定が変わったが良かった","怪我で休んだ間に気づいたこと","怒られたことが役に立った"]}
+];
+function renderMaterials(){
+  var box=$("materialCards"); box.innerHTML="";
+  MATERIAL_GROUPS.forEach(function(group){
+    var div=document.createElement("div");
+    div.className="card-group";
+    div.innerHTML="<h4>"+esc(group.name)+"</h4>";
+    var grid=document.createElement("div");
+    grid.className="materials";
+    group.cards.forEach(function(name){
+      var b=document.createElement("button");
+      b.type="button"; b.textContent=name;
+      b.setAttribute("aria-pressed",(state.memoCompare||"").indexOf(name)>=0?"true":"false");
+      b.addEventListener("click",function(){
+        /* タップした言葉を欄1に追記する（上書きしない） */
+        var cur=state.memoCompare||"";
+        if(cur.indexOf(name)<0){
+          state.memoCompare=cur+(cur&&cur.slice(-1)!=="\n"?"\n":"")+"・"+name;
+          syncMemoFields("memoCompare");
+          save(); renderMaterials(); updateMemoUI();
+        }
+      });
+      grid.appendChild(b);
+    });
+    div.appendChild(grid);
+    box.appendChild(div);
+  });
+  var open=!!state.cardsOpen;
+  $("cardPanel").style.display=open?"block":"none";
+  var toggle=$("toggleCards");
+  toggle.setAttribute("aria-expanded",open?"true":"false");
+  toggle.textContent=open?"カードを閉じる":"思いつかない人はこちら";
+}
+function syncMemoFields(key){
+  document.querySelectorAll("[data-memo='"+key+"']").forEach(function(el){
+    if(el.value!==state[key])el.value=state[key]||"";
+  });
+}
+function memoStatus(){
+  return MEMO_KEYS.map(function(key){
+    return {key:key,done:!!(state[key]||"").trim()};
+  });
+}
+function updateMemoUI(){
+  var st=memoStatus();
+  var remain=st.filter(function(b){return !b.done;}).length;
+  $("memoRemain").textContent=remain===0?"完了":("あと"+remain+"欄");
+  st.forEach(function(b){
+    document.querySelectorAll("[data-check='"+b.key+"']").forEach(function(el){
+      el.textContent=b.done?"✓":"";
+    });
+  });
+  if(remain===0)$("memoGate").style.display="none";
+  updateNextBar();
+}
+
+/* ---------- FB判定（送信時のみ） ---------- */
+function memoTokens(s){
+  var parts=String(s||"").split(/[\s　、。，．・／\/\n\r\t「」『』（）()：:；;！!？?]+/);
+  var tokens=[];
+  parts.forEach(function(p){
+    if(!p)return;
+    tokens.push(p);
+    p.split(/は|が|を|に|の|へ|と|も|で|から|まで/).forEach(function(x){
+      if(x)tokens.push(x);
+    });
+  });
+  return tokens.filter(function(t,i){
+    return t.length>=2&&tokens.indexOf(t)===i&&["こと","もの","ため","それ","これ"].indexOf(t)<0;
+  });
+}
+function anyTokenIn(memo,text){
+  return memoTokens(memo).some(function(t){return text.indexOf(t)>=0;});
+}
+/* ルーブリック：内容5（マイナス2・転換2・おかげ1）／構成2（字数1・段落と順序1）／表現3（表記1・句読点1・文の長さ1） */
+var MINUS_RE=/困っ|失敗|失く|なくし|諦め|あきらめ|苦手|怪我|けが|怒られ|マイナス|嫌|つら|辛|悲し|残念|できな|出来な|負け|落ち込|雨で|中止|延期|壊れ|破れ|忘れ|遅刻|ミス|間違|うまくいか|自信がな|自信をなく|不安|怖|痛|泣|悔し|恥ずかし|最悪|ダメ|だめ|下手|点数が悪|成績が悪|赤点|不合格|落選|補欠|最下位|ビリ|孤立|けんか|喧嘩|仲間外れ|笑われ|馬鹿にされ|悩ん|悩み|後悔|苦し|やめたくな|辞めたくな|嫌われ|選ばれな|外され|断られ|叱られ|注意され/;
+var PLUS_RE=/嬉し|うれし|良かった|よかった|プラス|楽し|得意|役に立|活き|生か|気づ|見つか|見つけた|戻って|取り戻|成功|できるよう|喜び|感謝|ありがた|前向き|自信|成長|上達|勝て|受か|合格|褒められ|ほめられ|笑え|笑顔|安心|ほっと|救われ|助かっ|仲良く|仲直り|好きにな|面白|おもしろ|なれた|レギュラー|選ばれた|認められ|伸びた|上がった|克服|乗り越え|立ち直|回復|治っ/;
+var FACTOR_RE=/おかげ|きっかけ|偶然|たまたま|時間がた|時間が経|日がた|日が経|月日|によって|ため[に、]|からこそ|ことで|したから|だったから|あったから|いたから|れたから|ので[、。]|支えてくれ|助けてくれ|教えてくれ|応援してくれ|声をかけてくれ|付き合ってくれ|続けたこと|努力した|頑張った|がんばった|見直した|考え方を変え|捉え方を変え/;
+var COPY_PHRASES=[
+  "マイナスをプラスに変える余地","マイナスをプラスに変えることもできる",
+  "人間の余地","差という情報","差は比べた関係から生まれる",
+  "比べた関係性から","相対的な温度差","ファミリークリスマス",
+  "無意識に差を取","現実を誤って捉え","少し愉快","差を取り続けていることを忘れる"
+];
+function firstIndexOf(re,text){
+  var m=String(text).match(re);
+  return m?text.indexOf(m[0]):-1;
+}
+function lastIndexOfRe(re,text){
+  var g=new RegExp(re.source,"g"),m,last=-1;
+  while((m=g.exec(text))!==null){last=m.index;if(m.index===g.lastIndex)g.lastIndex++;}
+  return last;
+}
+function memoIndex(memo,text){
+  var best=-1;
+  memoTokens(memo).forEach(function(t){
+    var i=text.indexOf(t);
+    if(i>=0&&(best<0||i<best))best=i;
+  });
+  return best;
+}
+function gradeTotal(n){return n>=8?"A":(n>=5?"B":"C");}
+function gradeContent(n){return n>=4?"A":(n>=2?"B":"C");}
+function gradeStructure(n){return n>=2?"A":(n>=1?"B":"C");}
+function gradeExpression(n){return n>=3?"A":(n>=2?"B":"C");}
+
+function analyzeWriting(text){
+  var t=String(text||"");
+  var n=charCount(t), paras=paraCount(t);
+  var checks=[];
+  function add(id,category,label,score,max,detail,hint,good){
+    checks.push({id:id,category:category,label:label,score:score,max:max,
+      ok:score===max,detail:detail||"",hint:hint||"",good:good||""});
+  }
+
+  /* --- 内容：マイナス（2点） --- */
+  var minusPos=firstIndexOf(MINUS_RE,t);
+  var memoMinusPos=memoIndex(state.memoCompare,t);
+  var hasMinus=minusPos>=0||memoMinusPos>=0;
+  var detailRe=/[0-9０-９]|去年|昨年|先月|先週|昨日|小学生|中学生|高校生|部活|試合|練習|テスト|試験|授業|学校|教室|家で|家族|友達|友人|母|父|兄|姉|弟|妹|先生|先輩|後輩|「|いつも|毎朝|毎晩|放課後|夏休み|冬休み/;
+  var minusConcrete=hasMinus&&(detailRe.test(t)||
+    memoTokens(state.memoCompare).filter(function(x){return t.indexOf(x)>=0;}).length>=2);
+  var minusScore=!hasMinus?0:(minusConcrete?2:1);
+  add("minus","内容","マイナスが具体的に書けているか",minusScore,2,
+    !hasMinus?"マイナスが見当たらない":(minusConcrete?"具体的な場面あり":"具体性が弱い"),
+    !hasMinus?"最初に困ったこと・嫌だったことを書く":"いつ・どこで・何があったかを足す",
+    "マイナスの出来事が具体的に書けている。");
+
+  /* --- 内容：プラスへの転換（2点） --- */
+  /* 「見つからず」「嬉しくなかった」等の否定形はプラスに数えない */
+  var tPlus=t.replace(/見つからず|見つからな|嬉しくな|うれしくな|良くなかった|よくなかった|楽しくな|得意じゃな|得意ではな|戻ってこな|成功しな|勝てな|合格しな|助からな|好きになれな/g,
+    function(m){return Array(m.length+1).join("〇");});
+  var plusPos=firstIndexOf(PLUS_RE,tPlus);
+  var memoPlusPos=memoIndex(state.memoExampleIdea,t);
+  var hasPlus=plusPos>=0||memoPlusPos>=0;
+  var changeRe=/その後|今では|変わっ|変わり|できるよう|なった|気づいた|気づけ|するようにな/;
+  var emotionRe=/嬉し|うれし|良かった|よかった|楽し|喜び|感謝|ありがた|前向き|安心|ほっと/;
+  var resultRe=/得意|役に立|活き|生か|見つか|戻って|成功|できるよう|上達|勝て|合格|褒められ|ほめられ|好きにな|助かっ|救われ/;
+  var plusClear=hasPlus&&((changeRe.test(tPlus)&&(emotionRe.test(tPlus)||resultRe.test(tPlus)))||
+    (emotionRe.test(tPlus)&&resultRe.test(tPlus)));
+  var plusScore=!hasPlus?0:(plusClear?2:1);
+  add("plus","内容","プラスへの転換が明確か",plusScore,2,
+    !hasPlus?"プラスへの変化が見当たらない":(plusClear?"変化がはっきりしている":"変化の説明が弱い"),
+    !hasPlus?"その後どう良くなったかを書く":"「しかし」「その後」で変化をはっきり書く",
+    "マイナスからプラスへの転換がはっきり書けている。");
+
+  /* --- 内容：何のおかげか（1点。偶然・時間経過も可） --- */
+  var factorPos=lastIndexOfRe(FACTOR_RE,t);
+  var hasFactor=factorPos>=0||anyTokenIn(state.memoClaim,t);
+  add("factor","内容","何のおかげか（要因）が書けているか",hasFactor?1:0,1,
+    hasFactor?"要因あり":"要因が見当たらない",
+    "「〜のおかげで」「偶然〜したことで」と要因を書く",
+    "プラスに変わった要因が書けている。");
+
+  /* --- 構成：字数（1点） --- */
+  var countOk=n>=320&&n<=400;
+  add("count","構成","字数（320〜400字）",countOk?1:0,1,n+"字",
+    n<320?("あと"+(320-n)+"字書く"):((n-400)+"字削る"),
+    "320〜400字に収まっている。");
+
+  /* --- 構成：段落と順序（1点） --- */
+  var mPos=minusPos>=0?minusPos:memoMinusPos;
+  var pPos=plusPos>=0?plusPos:memoPlusPos;
+  /* プラスはマイナスの後にあるものを優先して見る */
+  if(mPos>=0){
+    var after=tPlus.slice(mPos+1);
+    var rel=firstIndexOf(PLUS_RE,after);
+    if(rel>=0)pPos=mPos+1+rel;
+  }
+  var fPos=Math.max(factorPos,memoIndex(state.memoClaim,t));
+  var orderOk=mPos>=0&&pPos>mPos&&fPos>pPos;
+  var paraOk=paras>=2&&paras<=3;
+  var structOk=paraOk&&orderOk;
+  add("order","構成","2〜3段落で、マイナス→転換→おかげの順序か",structOk?1:0,1,
+    paras+"段落"+(orderOk?"・順序○":"・順序△"),
+    !paraOk?"改行して2〜3段落にする":"マイナス→転換→おかげの順に並べ替える",
+    "段落と順序が整っている。");
+
+  /* --- 表現：表記（1点） --- */
+  var notationIssues=[];
+  if(/(見|食べ|来|寝|出|起き|着|借り|逃げ|覚え|教え|忘れ|疲れ|慣れ|倒れ|生まれ|受け|続け)れる/.test(t))
+    notationIssues.push("ら抜き言葉（例：見れる→見られる）");
+  if(/づつ/.test(t))notationIssues.push("「づつ」→「ずつ」");
+  if(/こんにちわ|こんばんわ/.test(t))notationIssues.push("「こんにちわ」→「こんにちは」");
+  if(/[ｱ-ﾝﾞﾟ]/.test(t))notationIssues.push("半角カタカナ");
+  if(/、、|。。|、。(?![」』])/.test(t))notationIssues.push("句読点の重なり");
+  var yurePairs=[["私","僕"],["私","俺"],["子供","子ども"],["出来る","できる"],["下さい","ください"],["様々","さまざま"],["全て","すべて"],["事","こと"]];
+  yurePairs.forEach(function(pair){
+    /* 「事／こと」は常用の混在が多いので対象外にする */
+    if(pair[0]==="事")return;
+    if(t.indexOf(pair[0])>=0&&t.indexOf(pair[1])>=0)
+      notationIssues.push("表記ゆれ（"+pair[0]+"／"+pair[1]+"）");
+  });
+  if((t.match(/たり/g)||[]).length===1&&/たり[、。]/.test(t))
+    notationIssues.push("「〜たり」は2つ並べる");
+  add("notation","表現","表記（表記ゆれ・誤字らしいもの・ら抜き等）",
+    notationIssues.length?0:1,1,
+    notationIssues.length?notationIssues.join("、"):"問題なし",
+    notationIssues.length?("表記を直す："+notationIssues[0]):"",
+    "表記が整っている。");
+
+  /* --- 表現：句読点（1点） --- */
+  var punctIssues=[];
+  var trimmed=t.trim();
+  if(trimmed&&!/[。！？」』]$/.test(trimmed))punctIssues.push("最後に「。」がない");
+  var sentences=t.split(/[。！？\n]+/).map(function(s){return s.trim();}).filter(Boolean);
+  var longNoComma=sentences.some(function(s){
+    return charCount(s)>40&&s.indexOf("、")<0;
+  });
+  if(longNoComma)punctIssues.push("読点のない長い文がある");
+  if((t.match(/「/g)||[]).length!==(t.match(/」/g)||[]).length)
+    punctIssues.push("「」の対応が合っていない");
+  if((t.match(/（/g)||[]).length!==(t.match(/）/g)||[]).length)
+    punctIssues.push("（）の対応が合っていない");
+  if(n>=100&&t.indexOf("、")<0)punctIssues.push("読点「、」がない");
+  if(sentences.length<4)punctIssues.push("文が少なく判定できない");
+  add("punct","表現","句読点の使い方",punctIssues.length?0:1,1,
+    punctIssues.length?punctIssues.join("、"):"問題なし",
+    punctIssues.length?("句読点を直す："+punctIssues[0]):"",
+    "句読点の使い方が整っている。");
+
+  /* --- 表現：文の長さ（1点） --- */
+  var longest=0;
+  sentences.forEach(function(s){longest=Math.max(longest,charCount(s));});
+  var lengthOk=sentences.length>=4&&longest<=60;
+  add("length","表現","一文の長さ（長すぎる文がないか）",lengthOk?1:0,1,
+    sentences.length<4?"文が少なく判定できない":("最長"+longest+"字"),
+    sentences.length<4?"文を増やして書く":"60字を超える文を2つに分ける",
+    "一文の長さが読みやすい。");
+
+  /* --- 文章として成立しているか（成立しなければ全観点0点） --- */
+  var compact=t.replace(/[\s　]/g,"");
+  var jpChars=(compact.match(/[ぁ-んァ-ヶ一-龯々ー]/g)||[]).length;
+  var jpRatio=n?jpChars/n:0;
+  var hiragana=(compact.match(/[ぁ-ん]/g)||[]).length;
+  var sentenceEnds=(t.match(/[。！？]/g)||[]).length;
+  var charFreq={},maxCharCount=0;
+  compact.replace(/[、。！？「」『』（）()・：:；;]/g,"").split("").forEach(function(ch){
+    charFreq[ch]=(charFreq[ch]||0)+1;
+    if(charFreq[ch]>maxCharCount)maxCharCount=charFreq[ch];
+  });
+  var uniqueChars=Object.keys(charFreq).length;
+  var bodyChars=compact.replace(/[、。！？「」『』（）()・：:；;]/g,"").length;
+  var maxCharRatio=bodyChars?maxCharCount/bodyChars:0;
+  var uniqueRatio=bodyChars?uniqueChars/bodyChars:0;
+  var normSentences=sentences.map(function(s){return s.replace(/[\s　]/g,"");})
+    .filter(function(s){return s.length>=3;});
+  var uniqueSentences={};
+  normSentences.forEach(function(s){uniqueSentences[s]=true;});
+  var dupSentenceRatio=normSentences.length?
+    1-Object.keys(uniqueSentences).length/normSentences.length:0;
+  var bigramSet={},bigramTotal=0;
+  for(var bi=0;bi+1<compact.length;bi++){
+    bigramSet[compact.slice(bi,bi+2)]=true; bigramTotal++;
+  }
+  var bigramDiversity=bigramTotal?Object.keys(bigramSet).length/bigramTotal:1;
+  var particleCount=(t.match(/[はがをにのへともで]/g)||[]).length;
+  var particleRatio=jpChars?particleCount/jpChars:0;
+
+  var invalidReasons=[]; /* {kind,text} 重要順 */
+  if(n>=4&&(maxCharRatio>=0.4||(n>=50&&uniqueRatio<0.12)||
+      (normSentences.length>=4&&dupSentenceRatio>=0.5)||
+      (n>=100&&bigramDiversity<0.3)))
+    invalidReasons.push({kind:"repeat",text:"同じ文字・同じ文の繰り返しになっています"});
+  if(n>0&&jpRatio<0.5)
+    invalidReasons.push({kind:"japanese",text:"日本語の文になっていません"});
+  if(n<50)
+    invalidReasons.push({kind:"short",text:"字数が少なすぎます（"+n+"字）"});
+  if(sentenceEnds===0&&n>=50)
+    invalidReasons.push({kind:"period",text:"句点「。」がなく、文になっていません"});
+  if(!hasMinus&&!hasPlus&&!hasFactor)
+    invalidReasons.push({kind:"content",
+      text:"マイナス・プラスへの転換・おかげのどれも見当たりません"});
+  if(n>=100&&jpRatio>=0.5&&(hiragana/Math.max(jpChars,1)<0.12||particleRatio<0.02))
+    invalidReasons.push({kind:"fragment",text:"言葉がつながっておらず、文になっていません"});
+  if(sentenceEnds>=4&&n>=50&&n/Math.max(sentenceEnds,1)<6)
+    invalidReasons.push({kind:"fragment",text:"短い断片の寄せ集めで、文章になっていません"});
+  var invalid=invalidReasons.length>0;
+  var message="";
+  if(invalid){
+    var onlyContent=invalidReasons.length===1&&invalidReasons[0].kind==="content";
+    message=(onlyContent?"テーマに沿った文章になっていません。":"文章になっていません。")+
+      invalidReasons.slice(0,3).map(function(r){return r.text;}).join("。")+"。"+
+      "マイナスがプラスに変わった経験を、文で書いてください。";
+    checks.forEach(function(c){
+      c.score=0; c.ok=false; c.detail="文章になっていないため0点"; c.hint="";
+    });
+  }else{
+    /* 表現点の前提：内容が成立していない・弱いときは表現点を与えない／抑える。
+       マイナスか転換のどちらかが欠ければ表現0点、内容2点以下は表現1点まで、
+       内容3点は表現2点まで（形式だけでA・Bにしない）。 */
+    var rawContent=minusScore+plusScore+(hasFactor?1:0);
+    var exprCap=(minusScore===0||plusScore===0||rawContent===0)?0:
+      (rawContent<=2?1:(rawContent===3?2:3));
+    var exprKept=0;
+    checks.filter(function(c){return c.category==="表現";}).forEach(function(c){
+      if(c.ok&&exprKept<exprCap){exprKept++;return;}
+      if(c.score>0){
+        c.score=0; c.ok=false;
+        c.detail=(exprCap===0?
+          "内容が成立していないため評価しない":
+          "内容の評価により表現は"+exprCap+"点まで");
+        c.hint="";
+      }
+    });
+  }
+
+  /* --- 集計・ABC --- */
+  function sumCat(cat){
+    return checks.filter(function(c){return c.category===cat;})
+      .reduce(function(a,c){return a+c.score;},0);
+  }
+  var scores={content:sumCat("内容"),structure:sumCat("構成"),expression:sumCat("表現")};
+  scores.total=scores.content+scores.structure+scores.expression;
+  var grades={content:gradeContent(scores.content),
+    structure:gradeStructure(scores.structure),
+    expression:gradeExpression(scores.expression),
+    total:gradeTotal(scores.total)};
+
+  /* --- 良い点（無理に捻り出さない）・直す点最大2つ --- */
+  var goodPoint="";
+  if(!invalid&&scores.content>=2&&scores.total>=3){
+    var cand=checks.filter(function(c){return c.ok&&c.category==="内容";})[0];
+    if(!cand&&scores.content>=3)
+      cand=checks.filter(function(c){return c.ok&&c.id==="order";})[0];
+    if(!cand&&scores.content>=3)
+      cand=checks.filter(function(c){return c.ok&&c.category==="表現";})[0];
+    if(cand)goodPoint=cand.good;
+  }
+  var fixes;
+  if(invalid){
+    fixes=[];
+    invalidReasons.forEach(function(r){
+      if(r.kind==="short")fixes.push("320〜400字まで書く（今は"+n+"字）");
+      else if(r.kind==="content")
+        fixes.push("マイナス→プラスへの転換→おかげをすべて書く");
+      else fixes.push("マイナスがプラスに変わった経験を、文で書く");
+    });
+    fixes=fixes.filter(function(f,i){return fixes.indexOf(f)===i;}).slice(0,2);
+  }else{
+    fixes=checks.filter(function(c){return !c.ok&&c.hint;})
+      .sort(function(a,b){return (b.max-b.score)-(a.max-a.score);})
+      .slice(0,2).map(function(c){return c.hint;});
+  }
+
+  /* --- 本文コピー警告（減点なし） --- */
+  var normalized=t.replace(/[\s　、。，．・／\/「」『』（）()：:；;！!？?\-ー]/g,"");
+  var copied=COPY_PHRASES.filter(function(p){
+    return normalized.indexOf(p.replace(/[・ー]/g,""))>=0;
+  });
+  var warning=copied.length?
+    "警告：本文の言葉の丸写しに近い表現があります（「"+copied[0]+"」）。自分の経験の言葉で書き直しましょう。減点はしません。":"";
+
+  return {version:3,checks:checks,scores:scores,grades:grades,
+    goodPoint:goodPoint,fixes:fixes,warning:warning,message:message,
+    invalid:invalid,unchanged:false,
+    count:n,paras:paras,
+    okCount:checks.filter(function(c){return c.ok;}).length};
+}
+/* 推敲なし判定：1回目と同一、または変更が数文字以内 */
+function editDistance(a,b){
+  var prev=[],cur=[],i,j;
+  for(j=0;j<=b.length;j++)prev[j]=j;
+  for(i=1;i<=a.length;i++){
+    cur[0]=i;
+    for(j=1;j<=b.length;j++){
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    }
+    var tmp=prev;prev=cur;cur=tmp;
+  }
+  return prev[b.length];
+}
+function isAlmostSame(a,b){
+  var x=String(a||"").replace(/[\s　]/g,"");
+  var y=String(b||"").replace(/[\s　]/g,"");
+  if(!x||!y)return false;
+  if(x===y)return true;
+  if(Math.abs(x.length-y.length)>5)return false;
+  return editDistance(x,y)<=5;
+}
+function markUnchanged(fb,first,second){
+  if(fb&&isAlmostSame(first,second)){
+    fb.unchanged=true;
+    fb.goodPoint="";
+  }
+  return fb;
+}
+function ensureFb(){
+  if(state.firstText&&(!state.fb1||state.fb1.version!==3))
+    state.fb1=analyzeWriting(state.firstText);
+  if(state.secondText&&(!state.fb2||state.fb2.version!==3))
+    state.fb2=analyzeWriting(state.secondText);
+  if(state.secondText&&state.fb2)
+    markUnchanged(state.fb2,state.firstText,state.secondText);
+}
+function improvementText(prev,cur){
+  if(!prev||!cur||!prev.scores||!cur.scores)return "";
+  if(cur.unchanged)
+    return "改善幅：推敲されていません（1回目とほとんど変わっていません）。";
+  var diff=cur.scores.total-prev.scores.total;
+  var improved=cur.checks.filter(function(c,i){
+    return c.ok&&prev.checks[i]&&!prev.checks[i].ok;
+  }).map(function(c){return c.label;});
+  var head="改善幅："+prev.grades.total+"（"+prev.scores.total+"点）→"+
+    cur.grades.total+"（"+cur.scores.total+"点）";
+  if(diff>0){
+    return head+"。"+(improved.length?
+      "△から○になったのは「"+improved.join("」「")+"」。":"点数が上がりました。");
+  }
+  if(diff===0){
+    return head+"。"+(improved.length?
+      "△から○になったのは「"+improved.join("」「")+"」。":"評価は変わりませんでした。");
+  }
+  return head+"。点数は下がりました。直す点を確認しましょう。";
+}
+function gradesLine(fb){
+  return "総合 "+fb.grades.total+"（"+fb.scores.total+"／10点）"+
+    "　内容 "+fb.grades.content+"（"+fb.scores.content+"／5）"+
+    "　構成 "+fb.grades.structure+"（"+fb.scores.structure+"／2）"+
+    "　表現 "+fb.grades.expression+"（"+fb.scores.expression+"／3）";
+}
+function fbHTML(fb,title,prev){
+  if(!fb)return "";
+  var html="<div class='fb-head'><span class='fb-title'>"+esc(title)+"</span></div>";
+  html+="<div class='fb-grades'>"+
+    "<span class='total'>総合 "+fb.grades.total+"（"+fb.scores.total+"／10点）</span>"+
+    "<span>内容 "+fb.grades.content+"（"+fb.scores.content+"／5）</span>"+
+    "<span>構成 "+fb.grades.structure+"（"+fb.scores.structure+"／2）</span>"+
+    "<span>表現 "+fb.grades.expression+"（"+fb.scores.expression+"／3）</span></div>";
+  if(fb.message)html+="<div class='fb-verdict'>"+esc(fb.message)+"</div>";
+  html+="<ul class='checklist'>";
+  fb.checks.forEach(function(ch){
+    html+="<li class='"+(ch.ok?"ok":"ng")+"'><span class='mark'>"+(ch.ok?"○":"△")+"</span><span>"+
+      esc(ch.category)+"｜"+esc(ch.label)+"</span><small>"+
+      esc(ch.detail)+"・"+ch.score+"／"+ch.max+"点</small></li>";
+  });
+  html+="</ul>";
+  html+="<p class='fb-good'>良い点："+esc(fb.goodPoint||"特になし")+"</p>";
+  if(fb.fixes&&fb.fixes.length){
+    html+="<div class='fixes'><h4>直す点</h4><ul>";
+    fb.fixes.forEach(function(f){html+="<li>△ "+esc(f)+"</li>";});
+    html+="</ul></div>";
+  }else{
+    html+="<p class='fb-good'>直す点：ありません。</p>";
+  }
+  if(fb.warning)html+="<div class='fb-warn'>"+esc(fb.warning)+"</div>";
+  var imp=improvementText(prev,fb);
+  if(imp)html+="<p class='fb-improve'>"+esc(imp)+"</p>";
+  return html;
+}
+function fbTextLines(fb,prev){
+  if(!fb)return [];
+  var lines=[gradesLine(fb)];
+  if(fb.message)lines.push(fb.message);
+  fb.checks.forEach(function(ch){
+    lines.push((ch.ok?"○ ":"△ ")+ch.category+"｜"+ch.label+
+      "（"+ch.detail+"・"+ch.score+"／"+ch.max+"点）");
+  });
+  lines.push("良い点："+(fb.goodPoint||"特になし"));
+  if(fb.fixes&&fb.fixes.length)
+    fb.fixes.forEach(function(f){lines.push("直す点："+f);});
+  else lines.push("直す点：ありません。");
+  if(fb.warning)lines.push(fb.warning);
+  var imp=improvementText(prev,fb);
+  if(imp)lines.push(imp);
+  return lines;
+}
+
+
+/* ---------- 文章化（送信制） ---------- */
+function updateCount(text,countId,parasId,meterId){
+  var n=charCount(text);
+  var c=$(countId);
+  c.textContent=n+"字";
+  c.className=n>400?"over":(n>=320?"good":"");
+  $(parasId).textContent=paraCount(text)+"段落";
+  var m=$(meterId);
+  m.style.width=Math.min(100,n/400*100)+"%";
+  m.className=n>400?"over":"";
+}
+function renderWriting(){
+  ensureFb();
+  MEMO_KEYS.forEach(syncMemoFields);
+  var phase=state.phase;
+  $("phaseFirst").style.display=phase==="first"?"block":"none";
+  $("phaseFirstDone").style.display=phase==="first"?"none":"block";
+  if(phase==="first"){
+    updateCount(state.draft,"firstCount","firstParas","firstMeter");
+  }else{
+    $("firstDoneSnapshot").textContent=state.firstText||"（未入力）";
+  }
+  /* FB画面 */
+  $("firstSnapshot").textContent=state.firstText||"（未入力）";
+  $("firstSnapshotSummary").textContent=
+    "1回目の文章（送信済み・"+charCount(state.firstText)+"字）";
+  $("fb1Box").innerHTML=fbHTML(state.fb1,"1回目へのFB");
+  /* 推敲画面：FBの直す点を上部に小さく残す */
+  var fixHtml="";
+  if(state.fb1){
+    fixHtml="<div class='fb-fixes-small'><h3>FBの直す点（総合 "+esc(state.fb1.grades.total)+"）</h3>";
+    if(state.fb1.message)
+      fixHtml+="<p style='margin:0 0 4px;font-weight:700'>"+esc(state.fb1.message)+"</p>";
+    if(state.fb1.fixes&&state.fb1.fixes.length){
+      fixHtml+="<ul>"+state.fb1.fixes.map(function(f){return "<li>△ "+esc(f)+"</li>";}).join("")+"</ul>";
+    }else{
+      fixHtml+="<p style='margin:0'>直す点はありません。</p>";
+    }
+    fixHtml+="</div>";
+  }
+  $("fbFixSummary").innerHTML=fixHtml;
+  var done=phase==="done";
+  $("finalText").readOnly=done;
+  $("changeMemo").readOnly=done;
+  updateCount(done?state.secondText:state.finalText,"reviseCount","reviseParas","reviseMeter");
+  $("doneActions").style.display=done?"block":"none";
+  if(done)$("fb2Box").innerHTML=fbHTML(state.fb2,"2回目へのFB",state.fb1);
+  updateNextBar();
+}
+function submitFirst(){
+  var text=state.draft||"";
+  if(!text.trim()){
+    $("firstGate").style.display="block";
+    $("firstGate").textContent="文章を書いてください。";
+    $("draft").focus();
+    return;
+  }
+  $("firstGate").style.display="none";
+  var n=charCount(text);
+  var body=(n>400?("400字を超えています（"+n+"字）。"):"")+
+    "送信すると、この文章は直せなくなります。送信しますか？";
+  confirmModal("送信しますか？",body,"送信する",function(){
+    state.firstText=text;
+    state.fb1=analyzeWriting(text);
+    if(!(state.finalText||"").trim()){
+      state.finalText=text;
+      $("finalText").value=text;
+    }
+    state.finalStarted=true;
+    state.phase="revise";
+    state.sheetDownloaded=false;
+    save(); renderWriting(); renderNav();
+    goStep("fb");
+  },"まだ直す");
+}
+function submitSecond(){
+  var text=state.finalText||"";
+  if(!text.trim()){
+    $("reviseGate").style.display="block";
+    $("reviseGate").textContent="推敲した文章を書いてください。";
+    $("finalText").focus();
+    return;
+  }
+  $("reviseGate").style.display="none";
+  var n=charCount(text);
+  var unchanged=isAlmostSame(state.firstText,text);
+  var body=(n>400?("400字を超えています（"+n+"字）。"):"")+
+    (unchanged?
+      "1回目とほとんど変わっていません。このまま送信しますか？":
+      "送信すると確定します。送信しますか？");
+  confirmModal("送信しますか？",body,unchanged?"このまま送信する":"送信する",function(){
+    state.secondText=text;
+    state.fb2=markUnchanged(analyzeWriting(text),state.firstText,text);
+    var t=new Date();
+    state.doneDate=t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2);
+    state.phase="done";
+    state.sheetDownloaded=false;
+    save(); renderWriting(); renderNav();
+    goStep(5);
+  },"まだ直す");
+}
+
+/* ---------- 個票 ---------- */
+function sheetDate(){
+  var d=state.doneDate?new Date(state.doneDate+"T00:00:00"):new Date();
+  if(isNaN(d.getTime()))d=new Date();
+  return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+}
+function sheetFbHTML(fb,prev){
+  if(!fb)return "<div class='sheet-fb'>（未送信）</div>";
+  var html="<div class='sheet-fb'><div class='sheet-grades'>"+esc(gradesLine(fb))+"</div>";
+  if(fb.message)html+="<div class='sheet-warn'>"+esc(fb.message)+"</div>";
+  html+="<ul class='sheet-checks'>";
+  fb.checks.forEach(function(ch){
+    html+="<li><span class='mark'>"+(ch.ok?"○":"△")+"</span>"+esc(ch.category)+"｜"+esc(ch.label)+
+      "<small>"+esc(ch.detail)+"・"+ch.score+"／"+ch.max+"点</small></li>";
+  });
+  html+="</ul>";
+  html+="<div class='sheet-fixes'>良い点："+esc(fb.goodPoint||"特になし")+"</div>";
+  html+="<div class='sheet-fixes'>直す点："+
+    (fb.fixes&&fb.fixes.length?fb.fixes.map(esc).join("／"):"ありません。")+"</div>";
+  if(fb.warning)html+="<div class='sheet-warn'>"+esc(fb.warning)+"</div>";
+  var imp=improvementText(prev,fb);
+  if(imp)html+="<div class='sheet-fixes'><strong>"+esc(imp)+"</strong></div>";
+  html+="</div>";
+  return html;
+}
+function sheetHTML(){
+  ensureFb();
+  var id=[];
+  if(state.classNo)id.push(esc(state.classNo)+"組");
+  if(state.studentNo)id.push(esc(state.studentNo)+"番");
+  var html="<div class='sheet'>";
+  html+="<h1>「差の持つ意味」個票</h1>";
+  html+="<div class='sheet-meta'><span>"+(id.length?id.join("　"):"組　　番")+
+    "</span><span>"+esc(sheetDate())+"</span></div>";
+  html+="<h2>1回目の文章（"+charCount(state.firstText)+"字）</h2>";
+  html+="<div class='sheet-text'>"+esc(state.firstText||"（未送信）")+"</div>";
+  html+="<h2>1回目へのFB</h2>"+sheetFbHTML(state.fb1);
+  html+="<h2>何を直したか</h2>";
+  html+="<div class='sheet-text'>"+esc((state.changeMemo||"").trim()||"（未記入）")+"</div>";
+  html+="<h2>2回目の文章（"+charCount(state.secondText)+"字）</h2>";
+  html+="<div class='sheet-text'>"+esc(state.secondText||"（未送信）")+"</div>";
+  html+="<h2>2回目へのFB</h2>"+sheetFbHTML(state.fb2,state.fb1);
+  html+="</div>";
+  return html;
+}
+function renderSheet(){
+  ensureFb();
+  var done=state.phase==="done";
+  $("sheetWarn").innerHTML=done?"":"<div class='note'>△ 2回目の送信が終わると、個票をダウンロードできます。</div>";
+  $("sheetPreview").innerHTML=sheetHTML();
+  $("doneBanner").style.display=(done&&state.sheetDownloaded)?"block":"none";
+  updateNextBar();
+}
+function openPrintSheet(){
+  if(state.phase!=="done")return;
+  state.sheetDownloaded=true;
+  save(); renderSheet(); renderNav();
+  announce("終わりです。PDFを提出してください。");
+  var sheet=$("printSheet");
+  sheet.innerHTML=
+    "<div class='print-tools'>"+
+    "<div class='note'>印刷画面で「PDFに保存」を選んでください。終わりです。PDFを提出してください。</div>"+
+    "<div class='btnrow' style='margin-top:0'>"+
+    "<button type='button' class='btn primary' id='doPrint'>個票をPDFでダウンロード</button>"+
+    "<button type='button' class='btn ghost' id='backFromPrint'>戻る</button>"+
+    "</div></div>"+sheetHTML();
+  document.body.classList.add("printing");
+  window.scrollTo(0,0);
+  $("backFromPrint").addEventListener("click",function(){
+    document.body.classList.remove("printing");
+  });
+  $("doPrint").addEventListener("click",function(){window.print();});
+  setTimeout(function(){try{window.print();}catch(e){}},350);
+}
+function submitText(){
+  ensureFb();
+  var lines=["「差の持つ意味」個票"];
+  var id=[];
+  if(state.classNo)id.push(state.classNo+"組");
+  if(state.studentNo)id.push(state.studentNo+"番");
+  if(id.length)lines.push(id.join("　"));
+  lines.push(sheetDate(),"");
+  lines.push("【1回目の文章】（"+charCount(state.firstText)+"字）",state.firstText||"（未送信）","");
+  lines.push("【1回目へのFB】");
+  fbTextLines(state.fb1).forEach(function(l){lines.push(l);});
+  lines.push("","【何を直したか】",(state.changeMemo||"").trim()||"（未記入）","");
+  lines.push("【2回目の文章】（"+charCount(state.secondText)+"字）",state.secondText||"（未送信）","");
+  lines.push("【2回目へのFB】");
+  fbTextLines(state.fb2,state.fb1).forEach(function(l){lines.push(l);});
+  return lines.join("\n");
+}
+
+/* ---------- モーダル ---------- */
+var modalCallback=null;
+function confirmModal(title,body,okLabel,cb,cancelLabel){
+  $("modalTitle").textContent=title;
+  $("modalBody").textContent=body;
+  $("modalOk").textContent=okLabel||"実行する";
+  $("modalCancel").textContent=cancelLabel||"やめる";
+  modalCallback=cb;
+  $("modalBack").classList.add("show");
+  $("modalCancel").focus();
+}
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&$("modalBack").classList.contains("show")){
+    $("modalBack").classList.remove("show");modalCallback=null;
+  }
+});
+$("modalCancel").addEventListener("click",function(){
+  $("modalBack").classList.remove("show");modalCallback=null;
+});
+$("modalOk").addEventListener("click",function(){
+  $("modalBack").classList.remove("show");
+  if(modalCallback)modalCallback();
+  modalCallback=null;
+});
+
+/* ---------- ステップ移動 ---------- */
+var STEP_NAMES=["理解チェック","構成メモ","文章化","推敲","個票"];
+var PANEL_IDS={1:"panel1",2:"panel2",3:"panel3",fb:"panelFb",4:"panel4",5:"panel5"};
+var ANNOUNCE={
+  1:"理解チェックの画面です。",2:"構成メモの画面です。",
+  3:"文章化の画面です。1回目の文章を書いて送信してください。",
+  fb:"FBが出ました。確認してください。",
+  4:"推敲の画面です。FBを見て書き直してください。",
+  5:"個票ができました。PDFをダウンロードしてください。"
+};
+function announce(msg){
+  var el=$("announcer"); if(!el)return;
+  el.textContent="";
+  setTimeout(function(){el.textContent=msg;},40);
+}
+function stepDone(n){
+  if(n===1)return quizDoneCount()===6;
+  if(n===2)return memoStatus().every(function(b){return b.done;});
+  if(n===3)return state.phase!=="first";
+  if(n===4)return state.phase==="done";
+  if(n===5)return state.phase==="done"&&!!state.sheetDownloaded;
+  return false;
+}
+function gateReason(n){
+  if(n===1)return "";
+  if(quizDoneCount()!==6)return "理解チェックを全問正解してください。";
+  if(n===3&&state.phase==="first"&&!memoStatus().every(function(b){return b.done;}))
+    return "構成メモを3つ書いてください。";
+  if((n==="fb"||n===4)&&state.phase==="first")
+    return "先に1回目の文章を送信してください。";
+  if(n===5&&state.phase!=="done")
+    return "推敲した文章を送信すると、個票が出ます。";
+  return "";
+}
+function renderNav(){
+  var nav=$("stepNav"); nav.innerHTML="";
+  var current=state.step==="fb"?4:state.step;
+  STEP_NAMES.forEach(function(name,i){
+    var n=i+1;
+    var b=document.createElement("button");
+    b.type="button";
+    var locked=!!gateReason(n)&&n!==current;
+    b.innerHTML="<span class='num'>"+n+(stepDone(n)?" ✓":"")+"</span>"+esc(name)+
+      (locked?"<span class='locklabel'>まだ</span>":"");
+    if(current===n)b.setAttribute("aria-current","step");
+    if(stepDone(n))b.classList.add("done");
+    if(locked)b.classList.add("locked");
+    b.addEventListener("click",function(){goStep(n);});
+    nav.appendChild(b);
+    if(n<5){
+      var arrow=document.createElement("span");
+      arrow.className="step-arrow";arrow.setAttribute("aria-hidden","true");
+      arrow.textContent="›";
+      nav.appendChild(arrow);
+    }
+  });
+}
+function goStep(n,opts){
+  opts=opts||{};
+  var reason=gateReason(n);
+  if(reason){
+    if(opts.initial){n=1;}
+    else{
+      $("gateMsg").style.display="block";
+      $("gateMsg").textContent=reason;
+      announce(reason);
+      $("gateMsg").scrollIntoView({block:"center"});
+      return false;
+    }
+  }
+  $("gateMsg").style.display="none";
+  state.step=n; save();
+  Object.keys(PANEL_IDS).forEach(function(k){
+    $(PANEL_IDS[k]).classList.toggle("active",String(k)===String(n));
+  });
+  document.body.classList.remove("printing");
+  if(n===2){MEMO_KEYS.forEach(syncMemoFields);renderMaterials();updateMemoUI();}
+  if(n===3||n==="fb"||n===4)renderWriting();
+  if(n===5)renderSheet();
+  renderNav(); updateNextBar();
+  window.scrollTo(0,0);
+  if(opts.focus!==false){
+    var h=$(PANEL_IDS[n]).querySelector("h2");
+    if(h)h.focus({preventScroll:true});
+    announce(ANNOUNCE[n]||"");
+  }
+  return true;
+}
+
+/* ---------- 下部の大きな「次」ボタン（1画面に1つ） ---------- */
+function nextConfig(){
+  var step=state.step;
+  if(step===1){
+    var left=6-quizDoneCount();
+    return {label:"次へ：構成メモ →",disabled:left>0,
+      reason:left>0?("あと"+left+"問正解すると、次へ進めます"):"",
+      action:function(){goStep(2);}};
+  }
+  if(step===2){
+    var remain=memoStatus().filter(function(b){return !b.done;}).length;
+    return {label:"次へ：文章化 →",disabled:remain>0,
+      reason:remain>0?("あと"+remain+"欄書くと、次へ進めます"):"",
+      action:function(){goStep(3);}};
+  }
+  if(step===3){
+    if(state.phase!=="first")
+      return {label:"FBを見る →",disabled:false,reason:"",
+        action:function(){goStep("fb");}};
+    var empty=!(state.draft||"").trim();
+    return {label:"送信してFBを受ける →",disabled:empty,
+      reason:empty?"文章を書くと、送信できます":"",
+      action:submitFirst};
+  }
+  if(step==="fb"){
+    if(state.phase==="done")
+      return {label:"個票を見る →",disabled:false,reason:"",
+        action:function(){goStep(5);}};
+    return {label:"推敲する →",disabled:false,reason:"",
+      action:function(){goStep(4);}};
+  }
+  if(step===4){
+    if(state.phase==="done")
+      return {label:"個票を見る →",disabled:false,reason:"",
+        action:function(){goStep(5);}};
+    var empty2=!(state.finalText||"").trim();
+    return {label:"送信する →",disabled:empty2,
+      reason:empty2?"推敲した文章を書くと、送信できます":"",
+      action:submitSecond};
+  }
+  /* step 5 */
+  if(state.phase!=="done")
+    return {label:"個票をPDFでダウンロード →",disabled:true,
+      reason:"推敲した文章を送信すると、ダウンロードできます",action:function(){}};
+  if(state.sheetDownloaded)
+    return {label:"もう一度ダウンロード →",disabled:false,
+      reason:"終わりです。PDFを提出してください。",action:openPrintSheet};
+  return {label:"個票をPDFでダウンロード →",disabled:false,reason:"",
+    action:openPrintSheet};
+}
+function updateNextBar(){
+  var btn=$("nextBtn"); if(!btn)return;
+  var cfg=nextConfig();
+  btn.textContent=cfg.label;
+  btn.disabled=cfg.disabled;
+  $("nextReason").textContent=cfg.reason||"";
+}
+
+/* ---------- 初期化 ---------- */
+load();
+migrateLegacy();
+["draft","finalText","changeMemo"].forEach(function(id){
+  var el=$(id); if(!el)return;
+  el.value=state[id]||"";
+  el.addEventListener("input",function(){
+    state[id]=el.value;
+    if(id==="finalText")state.finalStarted=true;
+    save(); renderNav();
+    if(id==="draft")updateCount(state.draft,"firstCount","firstParas","firstMeter");
+    if(id==="finalText")updateCount(state.finalText,"reviseCount","reviseParas","reviseMeter");
+    updateNextBar();
+  });
+});
+function syncIdFields(){
+  document.querySelectorAll(".js-classNo").forEach(function(el){el.value=state.classNo||"";});
+  document.querySelectorAll(".js-studentNo").forEach(function(el){el.value=state.studentNo||"";});
+}
+[[".js-classNo","classNo"],[".js-studentNo","studentNo"]].forEach(function(pair){
+  document.querySelectorAll(pair[0]).forEach(function(el){
+    el.addEventListener("input",function(){
+      state[pair[1]]=el.value;
+      syncIdFields();
+      save();
+      if(state.step===5)renderSheet();
+    });
+  });
+});
+syncIdFields();
+document.querySelectorAll("[data-memo]").forEach(function(el){
+  var key=el.getAttribute("data-memo");
+  el.value=state[key]||"";
+  el.addEventListener("input",function(){
+    state[key]=el.value;
+    syncMemoFields(key);
+    save(); updateMemoUI(); renderNav();
+    if(key==="memoCompare")renderMaterials();
+  });
+});
+/* 狭い画面では構成メモを折りたたみ、広い画面では常に開く */
+var memoMq=window.matchMedia("(max-width:760px)");
+function syncMemoDetails(){
+  document.querySelectorAll(".memo-details").forEach(function(el){
+    el.open=!memoMq.matches;
+  });
+}
+if(memoMq.addEventListener)memoMq.addEventListener("change",syncMemoDetails);
+syncMemoDetails();
+
+renderQuiz(); renderMaterials(); updateMemoUI();
+goStep(state.step||1,{initial:true,focus:false});
+$("nextBtn").addEventListener("click",function(){
+  var cfg=nextConfig();
+  if(!cfg.disabled)cfg.action();
+});
+$("toggleCards").addEventListener("click",function(){
+  state.cardsOpen=!state.cardsOpen;
+  save(); renderMaterials();
+  if(state.cardsOpen)$("cardPanel").scrollIntoView({block:"nearest"});
+});
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var v=b.getAttribute("data-goto");
+    goStep(v==="fb"?"fb":+v);
+  });
+});
+$("copySubmit").addEventListener("click",function(){
+  var text=submitText();
+  function done(){$("copyNote").textContent="コピーしました。";}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback();});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text; document.body.appendChild(ta); ta.select();
+    try{document.execCommand("copy");done();}
+    catch(e){$("copyNote").textContent="コピーできませんでした。";}
+    document.body.removeChild(ta);
+  }
+});
+$("downloadSubmit").addEventListener("click",function(){
+  var blob=new Blob([submitText()],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="差の持つ意味_個票.txt";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  $("copyNote").textContent="保存しました。";
+});
+function deleteAll(){
+  confirmModal("すべて消しますか？","送信済みの文章も消え、元に戻せません。","すべて消す",function(){
+    try{localStorage.removeItem(KEY);}catch(e){}
+    location.reload();
+  });
+}
+$("deleteAllBtn2").addEventListener("click",deleteAll);
+})();
+</script>
+</body>
+</html>
